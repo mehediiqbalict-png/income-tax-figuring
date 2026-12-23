@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>বাংলাদেশ আয়কর ক্যালকুলেটর | Bangladesh Income Tax Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #006a4e;
+      --primary-dark: #004d38;
+      --primary-soft: #e6f4ef;
+      --accent: #f42a41;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
+      --danger: #dc2626;
+      --success: #15803d;
+      --shadow: 0 10px 28px -6px rgba(15, 23, 42, 0.09);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* Big, clear base font size */
+    html { font-size: 18px; }
+
+    body {
+      font-family: "Hind Siliguri", "Noto Sans Bengali", "Inter", "Kalpurush", "SolaimanLipi", "Vrinda", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 24px 16px 54px;
+    }
+
+    .container { max-width: 1220px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; }
+
+    .flag-dot {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 106, 78, 0.28);
+    }
+
+    .flag-dot::after {
+      content: "";
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .brand h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+
+    .brand p { color: var(--muted); font-size: 1rem; margin-top: 2px; }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+    }
+
+    .lang-btn {
+      font-family: inherit;
+      border: none;
+      background: transparent;
+      padding: 8px 16px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--muted);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn {
+      font-family: inherit;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { background: var(--surface-alt); border-color: #94a3b8; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+    }
+
+    .btn-sm { padding: 7px 13px; font-size: 0.9rem; border-radius: 8px; }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 16px;
+    }
+
+    .preset-label {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.96fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 1.22rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .form-group { margin-bottom: 16px; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+
+    label {
+      display: block;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 7px;
+    }
+
+    .hint {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    input[type="number"], select {
+      font-family: inherit;
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #94a3b8;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(0, 106, 78, 0.16);
+    }
+
+    .input-prefix-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 14px;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 1.12rem;
+      pointer-events: none;
+    }
+
+    .input-prefix-wrap input { padding-left: 34px; }
+
+    .checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #1e293b;
+      cursor: pointer;
+      margin-bottom: 0;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    details {
+      margin-top: 12px;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+    }
+
+    summary {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    details[open] summary { margin-bottom: 12px; }
+
+    /* Hero summary */
+    .hero {
+      background: linear-gradient(135deg, #006a4e 0%, #004d38 100%);
+      color: #fff;
+      border: none;
+    }
+
+    .hero-label { font-size: 1.02rem; opacity: 0.95; font-weight: 600; }
+
+    .hero-amount {
+      font-size: 2.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 6px 0 14px;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    @media (max-width: 520px) {
+      .hero-stats { grid-template-columns: 1fr; }
+    }
+
+    .stat-label { font-size: 0.88rem; opacity: 0.88; }
+
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-wrap { margin-top: 16px; }
+
+    .bar-track {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .bar-takehome { background: #6ee7b7; transition: width 0.25s ease; }
+    .bar-tax { background: #fbbf24; transition: width 0.25s ease; }
+
+    .bar-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    td.num, th.num { text-align: right; white-space: nowrap; }
+
+    tr.total-row td {
+      font-weight: 800;
+      border-top: 2.5px solid #94a3b8;
+      border-bottom: none;
+      padding-top: 12px;
+      font-size: 1.08rem;
+    }
+
+    tr.sub-row td { color: var(--muted); font-size: 0.95rem; }
+    tr.neg-row td.num { color: var(--success); font-weight: 700; }
+    tr.pos-row td.num { color: var(--danger); font-weight: 700; }
+
+    .tip-box {
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.98rem;
+      margin-bottom: 18px;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .rule-item {
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 0.96rem;
+    }
+
+    .rule-item h4 { font-size: 1.04rem; margin-bottom: 8px; color: var(--primary-dark); }
+    .rule-item ul { padding-left: 18px; color: #1e293b; }
+    .rule-item li { margin-bottom: 5px; }
+
+    .hidden { display: none !important; }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+
+    @media print {
+      html { font-size: 14px; }
+      body { background: #fff; padding: 0; }
+      .header-actions, .preset-bar, .no-print { display: none !important; }
+      .grid { grid-template-columns: 1fr; }
+      .card { box-shadow: none; break-inside: avoid; }
+      .hero {
+        background: #006a4e !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="flag-dot" aria-hidden="true"></div>
+        <div>
+          <h1 id="txtAppTitle">বাংলাদেশ আয়কর ক্যালকুলেটর</h1>
+          <p id="txtAppSubtitle">আয়কর আইন ২০২৩ ও অর্থ আইন ২০২৬ · করবর্ষ ২০২৬–২৭ এবং ২০২৭–২৮</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language Switch">
+          <button type="button" class="lang-btn active" id="btnLangBn">বাংলা</button>
+          <button type="button" class="lang-btn" id="btnLangEn">English</button>
+        </div>
+        <button type="button" class="btn" id="btnToggleRules">আয়কর নিয়মাবলী</button>
+        <button type="button" class="btn" id="btnReset">রিসেট</button>
+        <button type="button" class="btn btn-primary" id="btnPrint">প্রিন্ট / PDF</button>
+      </div>
+    </header>
+
+    <!-- Collapsible Bangladesh Rules Guide -->
+    <div class="card hidden no-print" id="rulesPanel">
+      <div class="card-title">
+        <span id="txtRulesTitle">বাংলাদেশ ব্যক্তিগত আয়কর নিয়মাবলী (অর্থ আইন ২০২৬)</span>
+        <button type="button" class="btn btn-sm" id="btnCloseRules">বন্ধ করুন</button>
+      </div>
+      <div class="rules-grid" id="rulesGrid"></div>
+    </div>
+
+    <!-- Quick Salary Presets -->
+    <div class="preset-bar no-print">
+      <span class="preset-label" id="txtPresetLabel">দ্রুত পরীক্ষা করুন (মাসিক বেতন):</span>
+      <button type="button" class="btn btn-sm preset-btn" data-preset="45000">৳৪৫,০০০/মাস</button>
+      <button type="button" class="btn btn-sm preset-btn" data-preset="65000">৳৬৫,০০০/মাস</button>
+      <button type="button" class="btn btn-sm preset-btn" data-preset="100000">৳১,০০,০০০/মাস</button>
+      <button type="button" class="btn btn-sm preset-btn" data-preset="150000">৳১,৫০,০০০/মাস</button>
+      <button type="button" class="btn btn-sm preset-btn" data-preset="250000">৳২,৫০,০০০/মাস</button>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT COLUMN: INPUTS -->
+      <div>
+        <!-- Step 1 -->
+        <div class="card">
+          <div class="card-title">
+            <span id="txtStep1">১. করদাতার ধরন ও বিবরণ</span>
+            <span class="badge" id="txtBadge">NBR ২০২৬–২৭</span>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="category" id="lblCategory">করদাতার শ্রেণি</label>
+              <select id="category"></select>
+            </div>
+            <div class="form-group">
+              <label for="residency" id="lblResidency">আবাসিক অবস্থা</label>
+              <select id="residency"></select>
+            </div>
+          </div>
+
+          <div class="checkbox-group" id="residentOptions">
+            <label class="checkbox-label">
+              <input type="checkbox" id="chkGuardian" />
+              <span id="lblGuardian">প্রতিবন্ধী ব্যক্তির পিতা-মাতা বা বৈধ অভিভাবক (+৳৫০,০০০ ছাড়)</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="chkNewTaxpayer" />
+              <span id="lblNewTaxpayer">প্রথমবার রিটার্ন দাখিলকারী (ন্যূনতম কর ৳৫,০০০-এর বদলে ৳১,০০০)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="card">
+          <div class="card-title">
+            <span id="txtStep2">২. বার্ষিক আয় (১ জুলাই – ৩০ জুন)</span>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="monthlySalary" id="lblMonthlySalary">মাসিক মোট বেতন</label>
+              <div class="input-prefix-wrap">
+                <span class="input-prefix">৳</span>
+                <input type="number" id="monthlySalary" value="85000" min="0" step="1000" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="bonus" id="lblBonus">বার্ষিক উৎসব / অন্যান্য বোনাস</label>
+              <div class="input-prefix-wrap">
+                <span class="input-prefix">৳</span>
+                <input type="number" id="bonus" value="100000" min="0" step="1000" />
+              </div>
+            </div>
+          </div>
+          <p class="hint" id="salaryExemptionHint" style="margin-top:-6px; margin-bottom:14px;"></p>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="businessIncome" id="lblBusinessIncome">ব্যবসা / পেশা হতে আয়</label>
+              <div class="input-prefix-wrap">
+                <span class="input-prefix">৳</span>
+                <input type="number" id="businessIncome" value="0" min="0" step="1000" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="houseIncome" id="lblHouseIncome">গৃহ সম্পত্তি হতে নিট আয়</label>
+              <div class="input-prefix-wrap">
+                <span class="input-prefix">৳</span>
+                <input type="number" id="houseIncome" value="0" min="0" step="1000" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="otherIncome" id="lblOtherIncome">অন্যান্য করযোগ্য আয় (ব্যাংক সুদ, সঞ্চয়পত্র মুনাফা, ফ্রিল্যান্স ইত্যাদি)</label>
+            <div class="input-prefix-wrap">
+              <span class="input-prefix">৳</span>
+              <input type="number" id="otherIncome" value="0" min="0" step="1000" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="card">
+          <div class="card-title">
+            <span id="txtStep3">৩. বিনিয়োগ রেয়াত, সারচার্জ, সময়সীমা ও অগ্রিম কর</span>
+          </div>
+
+          <div class="form-group" id="investmentGroup">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
+              <label for="investment" id="lblInvestment" style="margin-bottom:0;">অনুমোদিত বিনিয়োগ (বার্ষিক)</label>
+              <button type="button" class="btn btn-sm" id="btnOptimizeInv">সর্বোচ্চ ছাড় নিন</button>
+            </div>
+            <div class="input-prefix-wrap">
+              <span class="input-prefix">৳</span>
+              <input type="number" id="investment" value="120000" min="0" step="1000" />
+            </div>
+            <p class="hint" id="txtInvHint">রেয়াত = বিনিয়োগের ১০%, করযোগ্য আয়ের ৩%, অথবা ৳৭,৫০,০০০ — এর মধ্যে যেটি সবচেয়ে কম।</p>
+
+            <details>
+              <summary id="txtInvBreakdownSummary">ডিপিএস, সঞ্চয়পত্র, প্রভিডেন্ট ফান্ড ও শেয়ার থেকে হিসাব করুন</summary>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="invDPS" id="lblInvDPS">ডিপিএস (সর্বোচ্চ ৳১,২০,০০০)</label>
+                  <input type="number" id="invDPS" value="0" min="0" step="1000" />
+                </div>
+                <div class="form-group">
+                  <label for="invSanchay" id="lblInvSanchay">সঞ্চয়পত্র (সর্বোচ্চ ৳৫,০০,০০০)</label>
+                  <input type="number" id="invSanchay" value="0" min="0" step="1000" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="invPF" id="lblInvPF">স্বীকৃত প্রভিডেন্ট ফান্ড (নিজ+নিয়োগকর্তা)</label>
+                  <input type="number" id="invPF" value="0" min="0" step="1000" />
+                </div>
+                <div class="form-group">
+                  <label for="invOther" id="lblInvOther">শেয়ার / মিউচুয়াল ফান্ড / জীবন বীমা</label>
+                  <input type="number" id="invOther" value="0" min="0" step="1000" />
+                </div>
+              </div>
+              <button type="button" class="btn btn-sm btn-primary" id="btnApplyBreakdown">মোট বিনিয়োগ যোগ করুন</button>
+            </details>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="surchargeRate" id="lblSurcharge">নিট সম্পদ সারচার্জ</label>
+              <select id="surchargeRate"></select>
+            </div>
+            <div class="form-group">
+              <label for="filingWindow" id="lblFilingWindow">রিটার্ন দাখিলের সময়</label>
+              <select id="filingWindow"></select>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="tds" id="lblTds">ইতিমধ্যে পরিশোধিত কর (TDS / উৎসে কর / অগ্রিম কর)</label>
+            <div class="input-prefix-wrap">
+              <span class="input-prefix">৳</span>
+              <input type="number" id="tds" value="0" min="0" step="500" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: RESULTS -->
+      <div>
+        <div class="card hero">
+          <div class="hero-label" id="heroLabel">নিট প্রদেয় আয়কর (বার্ষিক)</div>
+          <div class="hero-amount" id="heroAmount">৳০</div>
+
+          <div class="hero-stats">
+            <div>
+              <div class="stat-label" id="lblStatMonthlyTax">মাসিক কর</div>
+              <div class="stat-value" id="statMonthlyTax">৳০</div>
+            </div>
+            <div>
+              <div class="stat-label" id="lblStatEffRate">কার্যকর করহার</div>
+              <div class="stat-value" id="statEffectiveRate">0.00%</div>
+            </div>
+            <div>
+              <div class="stat-label" id="lblStatTakeHome">মাসিক নিট আয়</div>
+              <div class="stat-value" id="statTakeHome">৳০</div>
+            </div>
+          </div>
+
+          <div class="bar-wrap">
+            <div class="bar-track">
+              <div class="bar-takehome" id="barTakeHome" style="width: 100%"></div>
+              <div class="bar-tax" id="barTax" style="width: 0%"></div>
+            </div>
+            <div class="bar-legend">
+              <span id="legendTakeHome">হাতে পাওয়া আয়: ১০০%</span>
+              <span id="legendTax">মোট কর: ০%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tip-box hidden" id="tipBox"></div>
+
+        <div class="card">
+          <div class="card-title">
+            <span id="txtCompTitle">ধাপে ধাপে আয়কর হিসাব</span>
+          </div>
+          <table>
+            <tbody id="computationBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span id="txtSlabTitle">আয়কর স্ল্যাব বিভাজন</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th id="thSlab">আয়ের স্ল্যাব</th>
+                <th class="num" id="thAmount">পরিমাণ</th>
+                <th class="num" id="thRate">হার</th>
+                <th class="num" id="thTax">কর</th>
+              </tr>
+            </thead>
+            <tbody id="slabBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <p class="footer-note" id="txtFooterNote">
+      আয়কর আইন ২০২৩ (অর্থ আইন ২০২৬ দ্বারা সংশোধিত) অনুযায়ী আনুমানিক হিসাবের জন্য তৈরি। চূড়ান্ত রিটার্নের জন্য <strong>etaxnbr.gov.bd</strong> যাচাই করুন।
+    </p>
+  </div>
+
+  <script>
+    (function () {
+      let lang = "bn"; // "bn" | "en"
+      const el = (id) => document.getElementById(id);
+
+      const inputs = {
+        category: el("category"),
+        residency: el("residency"),
+        chkGuardian: el("chkGuardian"),
+        chkNewTaxpayer: el("chkNewTaxpayer"),
+        monthlySalary: el("monthlySalary"),
+        bonus: el("bonus"),
+        businessIncome: el("businessIncome"),
+        houseIncome: el("houseIncome"),
+        otherIncome: el("otherIncome"),
+        investment: el("investment"),
+        invDPS: el("invDPS"),
+        invSanchay: el("invSanchay"),
+        invPF: el("invPF"),
+        invOther: el("invOther"),
+        surchargeRate: el("surchargeRate"),
+        filingWindow: el("filingWindow"),
+        tds: el("tds")
+      };
+
+      const i18n = {
+        bn: {
+          title: "বাংলাদেশ আয়কর ক্যালকুলেটর",
+          subtitle: "আয়কর আইন ২০২৩ ও অর্থ আইন ২০২৬ · করবর্ষ ২০২৬–২৭ এবং ২০২৭–২৮",
+          btnRules: "আয়কর নিয়মাবলী",
+          btnClose: "বন্ধ করুন",
+          btnReset: "রিসেট",
+          btnPrint: "প্রিন্ট / PDF",
+          rulesTitle: "বাংলাদেশ ব্যক্তিগত আয়কর নিয়মাবলী (অর্থ আইন ২০২৬)",
+          presetLabel: "দ্রুত পরীক্ষা করুন (মাসিক বেতন):",
+          presets: [
+            { val: 45000, label: "৳৪৫,০০০/মাস" },
+            { val: 65000, label: "৳৬৫,০০০/মাস" },
+            { val: 100000, label: "৳১,০০,০০০/মাস" },
+            { val: 150000, label: "৳১,৫০,০০০/মাস" },
+            { val: 250000, label: "৳২,৫০,০০০/মাস" }
+          ],
+          step1: "১. করদাতার ধরন ও বিবরণ",
+          badge: "NBR ২০২৬–২৭",
+          lblCategory: "করদাতার শ্রেণি",
+          categories: [
+            { value: "400000", label: "সাধারণ করদাতা (করমুক্ত সীমা: ৳৪,০০,০০০)" },
+            { value: "450000", label: "নারী ও ৬৫+ প্রবীণ নাগরিক (৳৪,৫০,০০০)" },
+            { value: "525000", label: "প্রতিবন্ধী / তৃতীয় লিঙ্গ (৳৫,২৫,০০০)" },
+            { value: "550000", label: "যুদ্ধাহত / জুলাই গেজেটেড যোদ্ধা (৳৫,৫০,০০০)" }
+          ],
+          lblResidency: "আবাসিক অবস্থা",
+          residencies: [
+            { value: "resident", label: "আবাসিক / প্রবাসী বাংলাদেশি নাগরিক" },
+            { value: "foreign", label: "অনিবাসী বিদেশি নাগরিক (সরাসরি ৩০%)" }
+          ],
+          lblGuardian: "প্রতিবন্ধী ব্যক্তির পিতা-মাতা বা বৈধ অভিভাবক (+৳৫০,০০০ করমুক্ত সীমা)",
+          lblNewTaxpayer: "প্রথমবার রিটার্ন দাখিলকারী (ন্যূনতম কর ৳৫,০০০-এর বদলে ৳১,০০০)",
+          step2: "২. বার্ষিক আয় (১ জুলাই – ৩০ জুন)",
+          lblMonthlySalary: "মাসিক মোট বেতন",
+          lblBonus: "বার্ষিক উৎসব / অন্যান্য বোনাস",
+          lblBusiness: "ব্যবসা / পেশা হতে আয়",
+          lblHouse: "গৃহ সম্পত্তি হতে নিট আয়",
+          lblOther: "অন্যান্য করযোগ্য আয় (ব্যাংক সুদ, সঞ্চয়পত্র মুনাফা, ফ্রিল্যান্স ইত্যাদি)",
+          step3: "৩. বিনিয়োগ রেয়াত, সারচার্জ, সময়সীমা ও অগ্রিম কর",
+          lblInvestment: "অনুমোদিত বিনিয়োগ (বার্ষিক)",
+          btnOptimize: "সর্বোচ্চ ছাড় নিন",
+          invHint: "রেয়াত = বিনিয়োগের ১০%, করযোগ্য আয়ের ৩%, অথবা ৳৭,৫০,০০০ — যেটি সবচেয়ে কম।",
+          invSummary: "ডিপিএস, সঞ্চয়পত্র, প্রভিডেন্ট ফান্ড ও শেয়ার থেকে হিসাব করুন",
+          lblInvDPS: "ডিপিএস (সর্বোচ্চ ৳১,২০,০০০ গণ্য)",
+          lblInvSanchay: "সঞ্চয়পত্র (সর্বোচ্চ ৳৫,০০,০০০)",
+          lblInvPF: "স্বীকৃত প্রভিডেন্ট ফান্ড (নিজ+নিয়োগকর্তা)",
+          lblInvOther: "শেয়ার / মিউচুয়াল ফান্ড / জীবন বীমা",
+          btnApplyBreakdown: "মোট বিনিয়োগ যোগ করুন",
+          lblSurcharge: "নিট সম্পদ সারচার্জ",
+          surcharges: [
+            { value: "0", label: "৳৪ কোটি পর্যন্ত (০%)" },
+            { value: "0.10", label: "৳৪–১০ কোটি / ১+ গাড়ি / ৮,০০০+ বর্গফুট বাড়ি (১০%)" },
+            { value: "0.20", label: "৳১০–২০ কোটি (২০%)" },
+            { value: "0.30", label: "৳২০–৫০ কোটি (৩০%)" },
+            { value: "0.35", label: "৳৫০ কোটির বেশি (৩৫%)" }
+          ],
+          lblFilingWindow: "রিটার্ন দাখিলের সময়",
+          windows: [
+            { value: "normal", label: "১ অক্টো – ৩১ ডিসে (স্বাভাবিক: ০%)" },
+            { value: "early", label: "১ জুলাই – ৩০ সেপ্টে (আগাম: -৫%, সর্বোচ্চ ৳২৫হাজার)" },
+            { value: "late1", label: "১ জানু – ৩১ মার্চ (বিলম্ব: +২% বা ৳৩হাজার)" },
+            { value: "late2", label: "১ এপ্রি – ৩০ জুন (বিলম্ব: +৫% বা ৳৫হাজার)" }
+          ],
+          lblTds: "ইতিমধ্যে পরিশোধিত কর (TDS / উৎসে কর / অগ্রিম কর)",
+          heroNetPayable: "নিট প্রদেয় আয়কর (বার্ষিক)",
+          heroRefundable: "অতিরিক্ত কর পরিশোধিত (ফেরতযোগ্য / সমন্বয়যোগ্য)",
+          statMonthlyTax: "মাসিক কর",
+          statEffRate: "কার্যকর করহার",
+          statTakeHome: "মাসিক নিট আয়",
+          compTitle: "ধাপে ধাপে আয়কর হিসাব",
+          slabTitle: "আয়কর স্ল্যাব বিভাজন",
+          thSlab: "আয়ের স্ল্যাব",
+          thAmount: "পরিমাণ",
+          thRate: "হার",
+          thTax: "কর",
+          footer: "আয়কর আইন ২০২৩ (অর্থ আইন ২০২৬ দ্বারা সংশোধিত) অনুযায়ী আনুমানিক হিসাবের জন্য তৈরি। চূড়ান্ত রিটার্নের জন্য <strong>etaxnbr.gov.bd</strong> যাচাই করুন।",
+          rules: [
+            {
+              title: "১. করমুক্ত আয়ের সীমা",
+              items: [
+                "<strong>সাধারণ করদাতা:</strong> ৳৪,০০,০০০",
+                "<strong>নারী ও ৬৫+ প্রবীণ নাগরিক:</strong> ৳৪,৫০,০০০",
+                "<strong>প্রতিবন্ধী / তৃতীয় লিঙ্গ:</strong> ৳৫,২৫,০০০",
+                "<strong>যুদ্ধাহত / জুলাই গেজেটেড যোদ্ধা:</strong> ৳৫,৫০,০০০",
+                "<strong>প্রতিবন্ধী সন্তানের অভিভাবক:</strong> অতিরিক্ত +৳৫০,০০০"
+              ]
+            },
+            {
+              title: "২. আয়কর স্ল্যাব (করমুক্ত সীমার পর)",
+              items: [
+                "<strong>পরবর্তী ৳৩,০০,০০০:</strong> ১০%",
+                "<strong>পরবর্তী ৳৪,০০,০০০:</strong> ১৫%",
+                "<strong>পরবর্তী ৳৫,০০,০০০:</strong> ২০%",
+                "<strong>পরবর্তী ৳২০,০০,০০০:</strong> ২৫%",
+                "<strong>অবশিষ্ট আয়ের ওপর:</strong> ৩০%"
+              ]
+            },
+            {
+              title: "৩. বেতন ছাড় ও বিনিয়োগ রেয়াত",
+              items: [
+                "<strong>বেতন খাতে ছাড়:</strong> মোট বেতনের ১/৩ ভাগ বা ৳৫,০০,০০০ (যেটি কম)।",
+                "<strong>বিনিয়োগ রেয়াত:</strong> বিনিয়োগের ১০%, করযোগ্য আয়ের ৩%, বা ৳৭,৫০,০০০ (যেটি কম)।",
+                "<strong>ন্যূনতম কর:</strong> ৳৫,০০০ (নতুন করদাতার ক্ষেত্রে ৳১,০০০)।"
+              ]
+            },
+            {
+              title: "৪. দাখিলের সময় ও সারচার্জ",
+              items: [
+                "<strong>১ জুলাই – ৩০ সেপ্টে:</strong> ৫% আগাম রিটার্ন ছাড় (সর্বোচ্চ ৳২৫,০০০)",
+                "<strong>১ অক্টো – ৩১ ডিসে:</strong> স্বাভাবিক সময় (কোনো জরিমানা নেই)",
+                "<strong>১ জানু – ৩১ মার্চ:</strong> +২% বা ন্যূনতম ৳৩,০০০",
+                "<strong>১ এপ্রি – ৩০ জুন:</strong> +৫% বা ন্যূনতম ৳৫,০০০"
+              ]
+            }
+          ]
+        },
+        en: {
+          title: "Bangladesh Income Tax Calculator",
+          subtitle: "Income Tax Act 2023 & Finance Act 2026 · AY 2026–27 & 2027–28",
+          btnRules: "Tax Rules Guide",
+          btnClose: "Close",
+          btnReset: "Reset",
+          btnPrint: "Print / PDF",
+          rulesTitle: "Bangladesh Individual Income Tax Rules (Finance Act 2026)",
+          presetLabel: "Quick Try (Monthly Salary):",
+          presets: [
+            { val: 45000, label: "৳45,000/mo" },
+            { val: 65000, label: "৳65,000/mo" },
+            { val: 100000, label: "৳1,00,000/mo" },
+            { val: 150000, label: "৳1,50,000/mo" },
+            { val: 250000, label: "৳2,50,000/mo" }
+          ],
+          step1: "1. Taxpayer Profile",
+          badge: "NBR AY 2026–27",
+          lblCategory: "Taxpayer Category",
+          categories: [
+            { value: "400000", label: "General Individual (Tax-free: ৳4,00,000)" },
+            { value: "450000", label: "Woman or Senior 65+ (৳4,50,000)" },
+            { value: "525000", label: "Person with Disability / Third Gender (৳5,25,000)" },
+            { value: "550000", label: "War-Wounded / July Gazetted Fighter (৳5,50,000)" }
+          ],
+          lblResidency: "Residency Status",
+          residencies: [
+            { value: "resident", label: "Resident / NRB Bangladeshi Citizen" },
+            { value: "foreign", label: "Non-Resident Foreign National (Flat 30%)" }
+          ],
+          lblGuardian: "Parent / legal guardian of a person with disability (+৳50,000 threshold)",
+          lblNewTaxpayer: "First-time taxpayer (Minimum tax ৳1,000 instead of ৳5,000)",
+          step2: "2. Annual Income (1 July – 30 June)",
+          lblMonthlySalary: "Monthly Gross Salary",
+          lblBonus: "Annual Festival / Other Bonus",
+          lblBusiness: "Business / Profession Income",
+          lblHouse: "House Property Income (Net)",
+          lblOther: "Other Taxable Income (Bank Interest, Sanchayapatra Profit, Freelance, etc.)",
+          step3: "3. Rebate, Surcharge, Filing Window & TDS",
+          lblInvestment: "Eligible Investments (Annual)",
+          btnOptimize: "Auto-Optimize",
+          invHint: "Rebate = lowest of 10% of investment, 3% of taxable income, or ৳7,50,000.",
+          invSummary: "Calculate from DPS, Sanchayapatra, PF, Shares & Insurance",
+          lblInvDPS: "DPS (Capped at ৳1,20,000)",
+          lblInvSanchay: "Sanchayapatra (Cap ৳5,00,000)",
+          lblInvPF: "Recognised PF (Self + Employer)",
+          lblInvOther: "Shares / Mutual Funds / Life Ins.",
+          btnApplyBreakdown: "Apply Capped Total",
+          lblSurcharge: "Net Wealth Surcharge",
+          surcharges: [
+            { value: "0", label: "Up to ৳4 Crore (0%)" },
+            { value: "0.10", label: ">৳4–10 Cr / >1 Car / >8,000 sq ft (10%)" },
+            { value: "0.20", label: ">৳10–20 Crore (20%)" },
+            { value: "0.30", label: ">৳20–50 Crore (30%)" },
+            { value: "0.35", label: "Over ৳50 Crore (35%)" }
+          ],
+          lblFilingWindow: "Return Filing Window",
+          windows: [
+            { value: "normal", label: "1 Oct – 31 Dec (Normal: 0%)" },
+            { value: "early", label: "1 Jul – 30 Sep (Early: -5%, max ৳25k)" },
+            { value: "late1", label: "1 Jan – 31 Mar (Late: +2% or ৳3k)" },
+            { value: "late2", label: "1 Apr – 30 Jun (Late: +5% or ৳5k)" }
+          ],
+          lblTds: "Tax Already Paid / Deducted at Source (TDS / AIT)",
+          heroNetPayable: "Net Income Tax Payable (Annual)",
+          heroRefundable: "Excess TDS Paid (Tax Refundable / Adjustable)",
+          statMonthlyTax: "Monthly Tax",
+          statEffRate: "Effective Rate",
+          statTakeHome: "Monthly Take-Home",
+          compTitle: "Step-by-Step Computation",
+          slabTitle: "Tax Slab Breakdown",
+          thSlab: "Income Slab",
+          thAmount: "Amount",
+          thRate: "Rate",
+          thTax: "Tax",
+          footer: "Built for estimation & planning under Bangladesh Income Tax Act 2023 (Finance Act 2026). Always confirm final return figures on <strong>etaxnbr.gov.bd</strong>.",
+          rules: [
+            {
+              title: "1. Tax-Free Thresholds",
+              items: [
+                "<strong>General:</strong> ৳4,00,000",
+                "<strong>Women & 65+ Senior Citizens:</strong> ৳4,50,000",
+                "<strong>Disability / Third Gender:</strong> ৳5,25,000",
+                "<strong>War-Wounded / July Gazetted Fighters:</strong> ৳5,50,000",
+                "<strong>Parent of Child with Disability:</strong> +৳50,000"
+              ]
+            },
+            {
+              title: "2. Tax Slabs (After Threshold)",
+              items: [
+                "<strong>Next ৳3,00,000:</strong> 10%",
+                "<strong>Next ৳4,00,000:</strong> 15%",
+                "<strong>Next ৳5,00,000:</strong> 20%",
+                "<strong>Next ৳20,00,000:</strong> 25%",
+                "<strong>Remaining Income:</strong> 30%"
+              ]
+            },
+            {
+              title: "3. Exemptions & Investment Rebate",
+              items: [
+                "<strong>Salary Exemption:</strong> Lower of 1/3 of gross salary or ৳5,00,000.",
+                "<strong>Investment Rebate:</strong> Lowest of 10% of investment, 3% of taxable income, or ৳7,50,000.",
+                "<strong>Minimum Tax:</strong> Flat ৳5,000 (৳1,000 for first-time filers)."
+              ]
+            },
+            {
+              title: "4. Filing Windows & Surcharge",
+              items: [
+                "<strong>1 Jul – 30 Sep:</strong> 5% early rebate (max ৳25,000)",
+                "<strong>1 Oct – 31 Dec:</strong> Normal window (0% extra)",
+                "<strong>1 Jan – 31 Mar:</strong> +2% or min ৳3,000",
+                "<strong>1 Apr – 30 Jun:</strong> +5% or min ৳5,000"
+              ]
+            }
+          ]
+        }
+      };
+
+      const bnDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+      function toLocalizedDigits(str) {
+        if (lang !== "bn") return String(str);
+        return String(str).replace(/\d/g, (d) => bnDigits[Number(d)]);
+      }
+
+      function num(v) {
+        const n = parseFloat(v);
+        return Number.isFinite(n) && n > 0 ? n : 0;
+      }
+
+      function fmt(amount) {
+        const rounded = Math.round(amount);
+        const abs = Math.abs(rounded);
+        const formatted = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(abs);
+        const raw = rounded < 0 ? `-৳${formatted}` : `৳${formatted}`;
+        return toLocalizedDigits(raw);
+      }
+
+      function populateSelect(selectEl, options) {
+        const prev = selectEl.value;
+        selectEl.innerHTML = options.map((o) => `<option value="${o.value}">${o.label}</option>`).join("");
+        if (prev && options.some((o) => o.value === prev)) selectEl.value = prev;
+      }
+
+      function applyLanguage() {
+        const t = i18n[lang];
+        document.documentElement.lang = lang;
+        el("btnLangBn").classList.toggle("active", lang === "bn");
+        el("btnLangEn").classList.toggle("active", lang === "en");
+
+        el("txtAppTitle").textContent = t.title;
+        el("txtAppSubtitle").textContent = t.subtitle;
+        el("btnToggleRules").textContent = t.btnRules;
+        el("btnCloseRules").textContent = t.btnClose;
+        el("btnReset").textContent = t.btnReset;
+        el("btnPrint").textContent = t.btnPrint;
+        el("txtRulesTitle").textContent = t.rulesTitle;
+        el("txtPresetLabel").textContent = t.presetLabel;
+
+        document.querySelectorAll(".preset-btn").forEach((btn, idx) => {
+          btn.textContent = t.presets[idx].label;
+        });
+
+        el("txtStep1").textContent = t.step1;
+        el("txtBadge").textContent = t.badge;
+        el("lblCategory").textContent = t.lblCategory;
+        el("lblResidency").textContent = t.lblResidency;
+        populateSelect(inputs.category, t.categories);
+        populateSelect(inputs.residency, t.residencies);
+        el("lblGuardian").textContent = t.lblGuardian;
+        el("lblNewTaxpayer").textContent = t.lblNewTaxpayer;
+
+        el("txtStep2").textContent = t.step2;
+        el("lblMonthlySalary").textContent = t.lblMonthlySalary;
+        el("lblBonus").textContent = t.lblBonus;
+        el("lblBusinessIncome").textContent = t.lblBusiness;
+        el("lblHouseIncome").textContent = t.lblHouse;
+        el("lblOtherIncome").textContent = t.lblOther;
+
+        el("txtStep3").textContent = t.step3;
+        el("lblInvestment").textContent = t.lblInvestment;
+        el("btnOptimizeInv").textContent = t.btnOptimize;
+        el("txtInvHint").textContent = t.invHint;
+        el("txtInvBreakdownSummary").textContent = t.invSummary;
+        el("lblInvDPS").textContent = t.lblInvDPS;
+        el("lblInvSanchay").textContent = t.lblInvSanchay;
+        el("lblInvPF").textContent = t.lblInvPF;
+        el("lblInvOther").textContent = t.lblInvOther;
+        el("btnApplyBreakdown").textContent = t.btnApplyBreakdown;
+
+        el("lblSurcharge").textContent = t.lblSurcharge;
+        el("lblFilingWindow").textContent = t.lblFilingWindow;
+        populateSelect(inputs.surchargeRate, t.surcharges);
+        populateSelect(inputs.filingWindow, t.windows);
+        el("lblTds").textContent = t.lblTds;
+
+        el("lblStatMonthlyTax").textContent = t.statMonthlyTax;
+        el("lblStatEffRate").textContent = t.statEffRate;
+        el("lblStatTakeHome").textContent = t.statTakeHome;
+        el("txtCompTitle").textContent = t.compTitle;
+        el("txtSlabTitle").textContent = t.slabTitle;
+        el("thSlab").textContent = t.thSlab;
+        el("thAmount").textContent = t.thAmount;
+        el("thRate").textContent = t.thRate;
+        el("thTax").textContent = t.thTax;
+        el("txtFooterNote").innerHTML = t.footer;
+
+        el("rulesGrid").innerHTML = t.rules.map((r) => `
+          <div class="rule-item">
+            <h4>${r.title}</h4>
+            <ul>${r.items.map((item) => `<li>${item}</li>`).join("")}</ul>
+          </div>
+        `).join("");
+
+        calculate();
+      }
+
+      function getTaxableIncomeData() {
+        const monthly = num(inputs.monthlySalary.value);
+        const bonus = num(inputs.bonus.value);
+        const grossSalary = monthly * 12 + bonus;
+        const salaryExemption = Math.min(grossSalary / 3, 500000);
+        const netSalary = grossSalary - salaryExemption;
+
+        const business = num(inputs.businessIncome.value);
+        const house = num(inputs.houseIncome.value);
+        const other = num(inputs.otherIncome.value);
+        const nonSalaryIncome = business + house + other;
+
+        const grossTotal = grossSalary + nonSalaryIncome;
+        const taxableIncome = netSalary + nonSalaryIncome;
+
+        return { grossSalary, salaryExemption, netSalary, nonSalaryIncome, grossTotal, taxableIncome };
+      }
+
+      function calculate() {
+        const t = i18n[lang];
+        const isForeign = inputs.residency.value === "foreign";
+        el("residentOptions").classList.toggle("hidden", isForeign);
+        el("investmentGroup").classList.toggle("hidden", isForeign);
+        inputs.category.disabled = isForeign;
+
+        const data = getTaxableIncomeData();
+        el("salaryExemptionHint").textContent = lang === "bn"
+          ? `স্বয়ংক্রিয় বেতন ছাড়: ${fmt(data.salaryExemption)} (মোট বেতন ${fmt(data.grossSalary)}-এর ১/৩ ভাগ, সর্বোচ্চ ৳৫,০০,০০০)।`
+          : `Auto Salary Exemption: ${fmt(data.salaryExemption)} (1/3 of ${fmt(data.grossSalary)}, max ৳5,00,000).`;
+
+        let taxFreeLimit = 0;
+        let slabRows = [];
+        let grossTax = 0;
+        let rebate = 0;
+        let minTax = 0;
+        let minTaxApplied = false;
+        let taxAfterRebateAndMin = 0;
+
+        if (isForeign) {
+          grossTax = data.taxableIncome * 0.30;
+          taxAfterRebateAndMin = grossTax;
+          slabRows.push({
+            label: lang === "bn" ? "অনিবাসী বিদেশি নির্ধারিত হার" : "Non-Resident Foreign Flat Rate",
+            amount: data.taxableIncome,
+            rate: 30,
+            tax: grossTax
+          });
+        } else {
+          taxFreeLimit = num(inputs.category.value) + (inputs.chkGuardian.checked ? 50000 : 0);
+          let remaining = data.taxableIncome;
+
+          const slabs = lang === "bn"
+            ? [
+                { label: `প্রথম ${fmt(taxFreeLimit)} (করমুক্ত)`, width: taxFreeLimit, rate: 0 },
+                { label: "পরবর্তী ৳৩,০০,০০০", width: 300000, rate: 10 },
+                { label: "পরবর্তী ৳৪,০০,০০০", width: 400000, rate: 15 },
+                { label: "পরবর্তী ৳৫,০০,০০০", width: 500000, rate: 20 },
+                { label: "পরবর্তী ৳২০,০০,০০০", width: 2000000, rate: 25 },
+                { label: "অবশিষ্ট আয়", width: Infinity, rate: 30 }
+              ]
+            : [
+                { label: `First ${fmt(taxFreeLimit)} (Tax-free)`, width: taxFreeLimit, rate: 0 },
+                { label: "Next ৳3,00,000", width: 300000, rate: 10 },
+                { label: "Next ৳4,00,000", width: 400000, rate: 15 },
+                { label: "Next ৳5,00,000", width: 500000, rate: 20 },
+                { label: "Next ৳20,00,000", width: 2000000, rate: 25 },
+                { label: "Remaining Balance", width: Infinity, rate: 30 }
+              ];
+
+          for (const s of slabs) {
+            if (remaining <= 0 && s.rate > 0) break;
+            const slice = Math.min(remaining, s.width);
+            const sliceTax = slice * (s.rate / 100);
+            slabRows.push({ label: s.label, amount: slice, rate: s.rate, tax: sliceTax });
+            grossTax += sliceTax;
+            remaining -= slice;
+          }
+
+          const inv = num(inputs.investment.value);
+          const cap3Pct = data.taxableIncome * 0.03;
+          const cap10Pct = inv * 0.10;
+          const maxPossibleRebate = Math.min(cap3Pct, 750000, grossTax);
+
+          if (data.taxableIncome > taxFreeLimit && grossTax > 0) {
+            rebate = Math.min(cap10Pct, maxPossibleRebate);
+          }
+
+          const afterRebate = Math.max(0, grossTax - rebate);
+
+          if (data.taxableIncome > taxFreeLimit) {
+            minTax = inputs.chkNewTaxpayer.checked ? 1000 : 5000;
+            if (afterRebate < minTax) {
+              taxAfterRebateAndMin = minTax;
+              minTaxApplied = true;
+            } else {
+              taxAfterRebateAndMin = afterRebate;
+            }
+          }
+
+          const optimalInv = Math.min(cap3Pct, 750000) / 0.10;
+          const tipBox = el("tipBox");
+          if (data.taxableIncome > taxFreeLimit && grossTax > minTax && inv < optimalInv && afterRebate > minTax) {
+            const extraInvNeeded = Math.ceil(optimalInv - inv);
+            const potentialExtraSave = Math.floor(Math.min(maxPossibleRebate - rebate, afterRebate - minTax));
+            if (potentialExtraSave > 100) {
+              tipBox.innerHTML = lang === "bn"
+                ? `<strong>কর সাশ্রয়ের পরামর্শ:</strong> ডিপিএস, সঞ্চয়পত্র, শেয়ার বা প্রভিডেন্ট ফান্ডে আরও <strong>${fmt(extraInvNeeded)}</strong> বিনিয়োগ করলে অতিরিক্ত <strong>${fmt(potentialExtraSave)}</strong> কর বাঁচাতে পারবেন।`
+                : `<strong>Tax Saving Tip:</strong> Investing <strong>${fmt(extraInvNeeded)}</strong> more in approved instruments (DPS, Sanchayapatra, Shares, Mutual Funds, PF) can save an extra <strong>${fmt(potentialExtraSave)}</strong> in tax.`;
+              tipBox.classList.remove("hidden");
+            } else {
+              tipBox.classList.add("hidden");
+            }
+          } else {
+            tipBox.classList.add("hidden");
+          }
+        }
+
+        if (isForeign) el("tipBox").classList.add("hidden");
+
+        const surchargeRate = num(inputs.surchargeRate.value);
+        const surchargeBase = (!isForeign && taxAfterRebateAndMin <= minTax && grossTax <= minTax) ? 0 : grossTax;
+        const surcharge = surchargeRate > 0 ? surchargeBase * surchargeRate : 0;
+
+        const taxBeforeWindow = taxAfterRebateAndMin + surcharge;
+
+        let windowAdjustment = 0;
+        let windowLabel = "";
+        const win = inputs.filingWindow.value;
+        if (taxBeforeWindow > 0) {
+          if (win === "early") {
+            windowAdjustment = -Math.min(taxBeforeWindow * 0.05, 25000);
+            windowLabel = lang === "bn" ? "আগাম রিটার্ন ছাড় (৫%, সর্বোচ্চ ৳২৫হাজার)" : "Early Filing Rebate (5%, max ৳25k)";
+          } else if (win === "late1") {
+            windowAdjustment = Math.max(taxBeforeWindow * 0.02, 3000);
+            windowLabel = lang === "bn" ? "বিলম্ব রিটার্ন মাশুল (জানু–মার্চ)" : "Late Filing Charge (Jan–Mar)";
+          } else if (win === "late2") {
+            windowAdjustment = Math.max(taxBeforeWindow * 0.05, 5000);
+            windowLabel = lang === "bn" ? "বিলম্ব রিটার্ন মাশুল (এপ্রিল–জুন)" : "Late Filing Charge (Apr–Jun)";
+          }
+        }
+
+        const totalTaxLiability = Math.max(0, taxBeforeWindow + windowAdjustment);
+        const tds = num(inputs.tds.value);
+        const netPayable = totalTaxLiability - tds;
+
+        const heroLabel = el("heroLabel");
+        const heroAmount = el("heroAmount");
+        if (netPayable < 0) {
+          heroLabel.textContent = t.heroRefundable;
+          heroAmount.textContent = fmt(Math.abs(netPayable));
+        } else {
+          heroLabel.textContent = t.heroNetPayable;
+          heroAmount.textContent = fmt(netPayable);
+        }
+
+        const monthlyTax = totalTaxLiability / 12;
+        const effectiveRate = data.grossTotal > 0 ? (totalTaxLiability / data.grossTotal) * 100 : 0;
+        const monthlyTakeHome = Math.max(0, (data.grossTotal - totalTaxLiability) / 12);
+
+        el("statMonthlyTax").textContent = fmt(monthlyTax);
+        el("statEffectiveRate").textContent = toLocalizedDigits(`${effectiveRate.toFixed(2)}%`);
+        el("statTakeHome").textContent = fmt(monthlyTakeHome);
+
+        const taxPct = data.grossTotal > 0 ? Math.min(100, (totalTaxLiability / data.grossTotal) * 100) : 0;
+        const takeHomePct = 100 - taxPct;
+        el("barTakeHome").style.width = `${takeHomePct.toFixed(1)}%`;
+        el("barTax").style.width = `${taxPct.toFixed(1)}%`;
+        el("legendTakeHome").textContent = lang === "bn"
+          ? `হাতে পাওয়া আয়: ${toLocalizedDigits(takeHomePct.toFixed(1))}%`
+          : `Take-Home: ${takeHomePct.toFixed(1)}%`;
+        el("legendTax").textContent = lang === "bn"
+          ? `মোট কর: ${toLocalizedDigits(taxPct.toFixed(1))}%`
+          : `Total Tax: ${taxPct.toFixed(1)}%`;
+
+        const compRows = lang === "bn"
+          ? [
+              { label: "মোট বার্ষিক বেতন ও বোনাস", val: fmt(data.grossSalary) },
+              { label: "বাদ: বেতন খাতে করছাড় (১/৩ বা ৳৫ লাখ)", val: fmt(-data.salaryExemption), cls: "neg-row" },
+              { label: "যোগ: ব্যবসা, বাড়িভাড়া ও অন্যান্য আয়", val: fmt(data.nonSalaryIncome), cls: "sub-row" },
+              { label: "মোট করযোগ্য আয়", val: fmt(data.taxableIncome), bold: true },
+              { label: "স্ল্যাব অনুযায়ী মোট কর", val: fmt(grossTax) }
+            ]
+          : [
+              { label: "Gross Annual Salary + Bonus", val: fmt(data.grossSalary) },
+              { label: "Less: Salary Exemption (1/3 or ৳5L)", val: fmt(-data.salaryExemption), cls: "neg-row" },
+              { label: "Plus: Business, House & Other Income", val: fmt(data.nonSalaryIncome), cls: "sub-row" },
+              { label: "Total Taxable Income", val: fmt(data.taxableIncome), bold: true },
+              { label: "Gross Tax on Slabs", val: fmt(grossTax) }
+            ];
+
+        if (!isForeign) {
+          compRows.push({
+            label: lang === "bn" ? "বাদ: বিনিয়োগ কর রেয়াত" : "Less: Investment Tax Rebate",
+            val: fmt(-rebate),
+            cls: "neg-row"
+          });
+          if (minTaxApplied) {
+            compRows.push({
+              label: lang === "bn"
+                ? `ন্যূনতম কর প্রযোজ্য (${inputs.chkNewTaxpayer.checked ? "নতুন করদাতা" : "সাধারণ"})`
+                : `Minimum Tax Applied (${inputs.chkNewTaxpayer.checked ? "New Filer" : "Standard"})`,
+              val: fmt(minTax),
+              cls: "pos-row"
+            });
+          }
+        }
+        if (surcharge > 0) {
+          compRows.push({
+            label: lang === "bn"
+              ? `যোগ: নিট সম্পদ সারচার্জ (${toLocalizedDigits((surchargeRate * 100).toFixed(0))}%)`
+              : `Plus: Net Wealth Surcharge (${(surchargeRate * 100).toFixed(0)}%)`,
+            val: fmt(surcharge),
+            cls: "pos-row"
+          });
+        }
+        if (windowAdjustment !== 0) {
+          compRows.push({
+            label: windowLabel,
+            val: fmt(windowAdjustment),
+            cls: windowAdjustment < 0 ? "neg-row" : "pos-row"
+          });
+        }
+        compRows.push({
+          label: lang === "bn" ? "মোট বার্ষিক কর দায়" : "Total Annual Tax Liability",
+          val: fmt(totalTaxLiability),
+          bold: true
+        });
+        if (tds > 0) {
+          compRows.push({
+            label: lang === "bn" ? "বাদ: উৎসে / অগ্রিম পরিশোধিত কর (TDS)" : "Less: TDS / Advance Tax Paid",
+            val: fmt(-tds),
+            cls: "neg-row"
+          });
+        }
+        compRows.push({
+          label: netPayable < 0
+            ? (lang === "bn" ? "নিট ফেরতযোগ্য / অতিরিক্ত কর" : "Net Refundable / Excess Tax")
+            : (lang === "bn" ? "নিট প্রদেয় আয়কর" : "Net Tax Payable"),
+          val: fmt(Math.abs(netPayable)),
+          total: true
+        });
+
+        el("computationBody").innerHTML = compRows.map((r) => `
+          <tr class="${r.total ? "total-row" : ""} ${r.cls || ""}">
+            <td>${r.bold ? `<strong>${r.label}</strong>` : r.label}</td>
+            <td class="num">${r.bold ? `<strong>${r.val}</strong>` : r.val}</td>
+          </tr>
+        `).join("");
+
+        el("slabBody").innerHTML = slabRows.map((s) => `
+          <tr>
+            <td>${s.label}</td>
+            <td class="num">${fmt(s.amount)}</td>
+            <td class="num">${toLocalizedDigits(s.rate)}%</td>
+            <td class="num">${fmt(s.tax)}</td>
+          </tr>
+        `).join("") + `
+          <tr class="total-row">
+            <td colspan="3">${lang === "bn" ? "স্ল্যাব অনুযায়ী মোট কর" : "Gross Slab Tax"}</td>
+            <td class="num">${fmt(grossTax)}</td>
+          </tr>
+        `;
+      }
+
+      Object.values(inputs).forEach((inp) => {
+        inp.addEventListener("input", calculate);
+        inp.addEventListener("change", calculate);
+      });
+
+      el("btnLangBn").addEventListener("click", () => { lang = "bn"; applyLanguage(); });
+      el("btnLangEn").addEventListener("click", () => { lang = "en"; applyLanguage(); });
+
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const monthly = Number(btn.dataset.preset);
+          inputs.monthlySalary.value = monthly;
+          inputs.bonus.value = monthly * 2;
+          calculate();
+        });
+      });
+
+      el("btnOptimizeInv").addEventListener("click", () => {
+        const data = getTaxableIncomeData();
+        const maxRebateTarget = Math.min(data.taxableIncome * 0.03, 750000);
+        const optimalInvestment = Math.ceil(maxRebateTarget / 0.10);
+        inputs.investment.value = optimalInvestment;
+        calculate();
+      });
+
+      el("btnApplyBreakdown").addEventListener("click", () => {
+        const dps = Math.min(num(inputs.invDPS.value), 120000);
+        const sanchay = Math.min(num(inputs.invSanchay.value), 500000);
+        const pf = num(inputs.invPF.value);
+        const other = num(inputs.invOther.value);
+        inputs.investment.value = dps + sanchay + pf + other;
+        calculate();
+      });
+
+      el("btnToggleRules").addEventListener("click", () => el("rulesPanel").classList.toggle("hidden"));
+      el("btnCloseRules").addEventListener("click", () => el("rulesPanel").classList.add("hidden"));
+
+      el("btnReset").addEventListener("click", () => {
+        inputs.category.value = "400000";
+        inputs.residency.value = "resident";
+        inputs.chkGuardian.checked = false;
+        inputs.chkNewTaxpayer.checked = false;
+        inputs.monthlySalary.value = 0;
+        inputs.bonus.value = 0;
+        inputs.businessIncome.value = 0;
+        inputs.houseIncome.value = 0;
+        inputs.otherIncome.value = 0;
+        inputs.investment.value = 0;
+        inputs.invDPS.value = 0;
+        inputs.invSanchay.value = 0;
+        inputs.invPF.value = 0;
+        inputs.invOther.value = 0;
+        inputs.surchargeRate.value = "0";
+        inputs.filingWindow.value = "normal";
+        inputs.tds.value = 0;
+        calculate();
+      });
+
+      el("btnPrint").addEventListener("click", () => window.print());
+
+      applyLanguage();
+    })();
+  </script>
+</body>
+</html>
